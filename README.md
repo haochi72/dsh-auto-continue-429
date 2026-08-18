@@ -1,6 +1,6 @@
 # dsh-auto-continue-429
 
-> DeepSeek Harness（DSH）插件：遇到 429 限流自动 continue 恢复对话，20 次连续失败才停，成功一次即清零。
+> DeepSeek Harness（DSH）插件：遇到 429 限流 / 配额耗尽自动 continue 恢复对话，20 次连续失败才停，成功一次即清零。
 
 ---
 
@@ -9,6 +9,7 @@
 | 能力 | 说明 |
 |---|---|
 | 🔄 自动 Continue | dsh-llm-retry 的 step 级重试耗尽后，**自动发送 continue** 开启新 turn |
+| 🚦 识别 429 与配额耗尽 | 监听 `RATE_LIMIT`（429）与 `QUOTA`（`insufficient_quota` 等）两类错误码 |
 | 👆 右侧悬浮按钮 | 绿色圆形 429 按钮，**点击切换开/关**，右上角 × 可隐藏 |
 | ⚙ 设置页开关 | 隐藏后可在设置页「429 自动 Continue」卡片重新打开 |
 | 🧮 连续失败计数 | **连续失败 20 次才停止**，任何一次 turn 正常结束即清零 |
@@ -77,14 +78,14 @@ pnpm link /path/to/dsh-auto-continue-429
 | 点击蓝色「+」 | **恢复**显示悬浮按钮 |
 | 设置页 → 429 自动 Continue 卡片 | 开启/关闭 + 显示/隐藏按钮 |
 
-### 3. 遇到 429 时的行为
+### 3. 遇到 429 / 配额耗尽时的行为
 
 ```
-LLM 返回 429
+LLM 返回 429 或配额耗尽(insufficient_quota)
   ↓
 dsh-llm-retry 在当前 step 内重试 2 次（内置）
   ↓
-重试耗尽 → turn 以 error(RATE_LIMIT) 结束
+重试耗尽 → turn 以 error(RATE_LIMIT / QUOTA) 结束
   ↓
 ★ 本插件介入
   ↓
@@ -127,7 +128,7 @@ dsh-auto-continue-429/
 ├── package.json          # dsh.bundle.patch 声明 + dsh.client 声明
 ├── cordis.patch.yml      # bundle 层补丁：插入插件行
 ├── lib/
-│   ├── index.js          # 宿主端：429 拦截 + 退避 + continue + HTTP 路由
+│   ├── index.js          # 宿主端：错误拦截 + 退避 + continue + HTTP 路由
 │   └── client.js         # 客户端：悬浮按钮 + 设置页卡片
 ├── LICENSE               # MIT
 └── README.md
@@ -138,7 +139,7 @@ dsh-auto-continue-429/
 | 接入点 | 说明 |
 |---|---|
 | `ctx.inject(["webServer"])` | 注册 3 个 HTTP 路由供客户端轮询与控制 |
-| `ctx.on("session/event", …)` | 监听 `turn/end`，检测 `RATE_LIMIT` 错误码后调度 continue |
+| `ctx.on("session/event", …)` | 监听 `turn/end`，检测 `RATE_LIMIT` / `QUOTA` 错误码后调度 continue（全局监听，覆盖所有会话） |
 | `ctx.agents.get(sessionId).followup(…)` | 发送 continue 用户消息 |
 
 ### 客户端接入点
@@ -169,7 +170,6 @@ dsh-auto-continue-429/
 [auto-continue-429] 已发送 continue 到会话 sess_xxx
 [auto-continue-429] 已达连续失败上限 20 次，停止自动 continue
 ```
-
 设置文件路径：
 
 ```

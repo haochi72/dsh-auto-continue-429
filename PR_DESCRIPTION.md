@@ -17,14 +17,17 @@ A dual-side (host + client) Cordis plugin for the DeepSeek Harness Web UI that
 automatically recovers from 429 RATE_LIMIT errors:
 
 1. **Host-side recovery** – listens to `session/event` and intercepts
-   `turn/end` events with `error.code === "RATE_LIMIT"` (after the built-in
-   `dsh-llm-retry` step-level retries are exhausted). After a fixed 2-second
-   backoff (shortened to the value of `providerRetryAfterMs` when shorter),
-   it calls `agent.followup()` with a user message `"continue"` to start a
-   new turn. Consecutive failures are counted per session; when any turn
-   ends with a non-error, non-aborted reason the counter resets to zero.
-   The upper limit (default 20, range 1-100) is editable by the user and
-   persisted to `~/.dsh/auto-continue-429.json`.
+   `turn/end` events whose `reason.error.code` is `RATE_LIMIT` (429) or
+   `QUOTA` (`insufficient_quota` and similar exhausted-quota/balance
+   failures, after the built-in `dsh-llm-retry` step-level retries are
+   exhausted). After a fixed 2-second backoff (shortened to the value of
+   `providerRetryAfterMs` when shorter), it calls `agent.followup()` with a
+   user message `"continue"` to start a new turn. The listener is global —
+   it covers every session, not just the one open in the current page.
+   Consecutive failures are counted per session; when any turn ends with a
+   non-error, non-aborted reason the counter resets to zero. The upper
+   limit (default 20, range 1-100) is editable by the user and persisted
+   to `~/.dsh/auto-continue-429.json`.
 
 2. **Client-side UI** – a right-edge floating circular badge (`429`) that:
    - toggles green/grey to show enabled/disabled,
@@ -49,13 +52,13 @@ automatically recovers from 429 RATE_LIMIT errors:
 
 ## Why it belongs in the registry
 
-`RATE_LIMIT` (429) is one of the most frequent reasons a long turn chain
-gets truncated mid-work in DSH. The built-in `dsh-llm-retry` plugin only
-retries within a single step; once that budget is spent the user must
-manually type `continue` — often 10+ times in a row for very long
-sessions. This plugin completely automates that loop with a sane
-upper-bound guard and a friendly UI, filling a real gap while being
-strictly opt-in and fully inspectable.
+`RATE_LIMIT` (429) and exhausted-quota (`QUOTA`, e.g. `insufficient_quota`)
+are two of the most frequent reasons a long turn chain gets truncated
+mid-work in DSH. The built-in `dsh-llm-retry` plugin only retries within a
+single step; once that budget is spent the user must manually type
+`continue` — often 10+ times in a row for very long sessions. This plugin
+completely automates that loop with a sane upper-bound guard and a friendly
+UI, filling a real gap while being strictly opt-in and fully inspectable.
 
 ## Files in this PR
 
