@@ -29,24 +29,27 @@ automatically recovers from 429 RATE_LIMIT errors:
    limit (default 20, range 1-100) is editable by the user and persisted
    to `~/.dsh/auto-continue-429.json`.
 
-2. **Client-side UI** – a right-edge floating circular badge (`429`) that:
-   - toggles green/grey to show enabled/disabled,
-   - shows a `retryCount / maxRetries` chip below it (orange when there
-     have already been retries in the current session),
-   - carries a small red `×` in the top-right to hide itself, replaced by
-     a blue `+` restore pill,
+2. **Client-side UI** – an on/off sliding switch bar anchored to the
+   bottom of the chat composer:
+   - green `429` pill + sliding switch showing `开`/`关`; clicking it
+     toggles the **quick switch** (`quickOn`) from anywhere in the chat,
+   - shows a `retryCount / maxRetries` chip (orange when there have
+     already been retries in the current session),
    - injects a dedicated **"429 自动 Continue"** card into the Settings
      page using a `MutationObserver` (no React dependency), exposing the
-     on/off toggle, the show/hide button toggle, and a **number input for
-     the custom consecutive-failure upper bound (1-100)** with inline
-     success/error toasts and Enter-to-save.
+     **plugin master switch** (`enabled`) — when the plugin is disabled
+     there, the dialog-bottom switch bar is hidden — and a **number input
+     for the custom consecutive-failure upper bound (1-100)** with inline
+     success/error toasts and Enter-to-save. The two switches are
+     deliberately **not linked** (they control independent states).
 
 3. **Zero credential access** – never reads API keys or writes outside
    `~/.dsh/auto-continue-429.json`; all host↔client communication goes
-   through three `localhost` routes registered on the DSH built-in
+   through `localhost` routes registered on the DSH built-in
    `webServer`:
    - `GET  /api/auto-continue-429/state`
-   - `POST /api/auto-continue-429/toggle`
+   - `POST /api/auto-continue-429/toggle`          (settings master switch)
+   - `POST /api/auto-continue-429/toggle-quick`    (dialog quick switch)
    - `POST /api/auto-continue-429/hide-button`
    - `POST /api/auto-continue-429/set-max-retries`
 
@@ -62,7 +65,7 @@ UI, filling a real gap while being strictly opt-in and fully inspectable.
 
 ## Files in this PR
 
-- `plugins/haochi72/dsh-auto-continue-429.json` – registry entry.
+- `data/plugins/haochi72__dsh-auto-continue-429.yml` – registry entry.
 
 ## Verification checklist
 
