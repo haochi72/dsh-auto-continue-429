@@ -42,7 +42,7 @@ pnpm add dsh-auto-continue-429
 ### 方式 2：从 GitHub 安装
 
 ```bash
-dsh plugin --profile web add github:你的用户名/dsh-auto-continue-429
+dsh plugin --profile web add github:haochi72/dsh-auto-continue-429
 ```
 
 ### 方式 3：本地开发链接

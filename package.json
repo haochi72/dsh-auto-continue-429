@@ -21,13 +21,14 @@
     }
   },
   "license": "MIT",
-  "homepage": "https://github.com/<your-github-username>/dsh-auto-continue-429#readme",
+  "author": "haochi72 <gaozhongxuexizhinan@outlook.com>",
+  "homepage": "https://github.com/haochi72/dsh-auto-continue-429#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/<your-github-username>/dsh-auto-continue-429.git"
+    "url": "https://github.com/haochi72/dsh-auto-continue-429.git"
   },
   "bugs": {
-    "url": "https://github.com/<your-github-username>/dsh-auto-continue-429/issues"
+    "url": "https://github.com/haochi72/dsh-auto-continue-429/issues"
   },
   "keywords": [
     "deepseek-harness",
