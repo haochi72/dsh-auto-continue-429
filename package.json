@@ -17,7 +17,8 @@
       "inject": [
         "@deepseek-ai/dsh-client-runtime"
       ],
-      "platform": "web"
+      "platform": "web",
+      "immediately": true
     }
   },
   "license": "MIT",
@@ -41,12 +42,11 @@
     "web-ui",
     "cordis"
   ],
-  "author": "",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.1"
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-llm": "^0.1.0-rc.7 || ^0.1.0"
   },
   "dependencies": {
-    "schemastery": "^3.18.0"
   },
   "files": [
     "lib/**/*.js",
