@@ -1,0 +1,8 @@
+# dsh-auto-continue-429 bundle patch
+# 429 自动 continue：dsh-llm-retry 在 step 级别重试耗尽后，
+# 本插件在 turn 级别自动发送 continue 消息恢复对话。
+# 宿主端：监听 session/event 的 turn/end + RATE_LIMIT，
+# 退避后调用 agent.followup()；客户端：右侧悬浮按钮 + 设置页开关。
+- insert:
+    - id: auto-continue-429
+      name: dsh-auto-continue-429

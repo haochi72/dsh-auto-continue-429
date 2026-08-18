@@ -1,0 +1,59 @@
+{
+  "name": "dsh-auto-continue-429",
+  "version": "0.1.0",
+  "description": "Auto-continue on 429 rate limit errors for DeepSeek Harness Web UI. Host-side RATE_LIMIT recovery plus a floating toggle button in the browser.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime"
+      ],
+      "platform": "web"
+    }
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/<your-github-username>/dsh-auto-continue-429#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/<your-github-username>/dsh-auto-continue-429.git"
+  },
+  "bugs": {
+    "url": "https://github.com/<your-github-username>/dsh-auto-continue-429/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "429",
+    "rate-limit",
+    "auto-continue",
+    "retry",
+    "web-ui",
+    "cordis"
+  ],
+  "author": "",
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1"
+  },
+  "dependencies": {
+    "schemastery": "^3.18.0"
+  },
+  "files": [
+    "lib/**/*.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check": "node --check lib/index.js && node --check lib/client.js"
+  }
+}
