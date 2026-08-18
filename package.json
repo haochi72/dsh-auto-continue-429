@@ -1,6 +1,6 @@
 {
   "name": "dsh-auto-continue-429",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Auto-continue on 429 rate limit errors for DeepSeek Harness Web UI. Host-side RATE_LIMIT recovery plus a floating toggle button in the browser.",
   "type": "module",
   "main": "lib/index.js",
