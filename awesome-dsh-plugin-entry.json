@@ -5,8 +5,8 @@
   "page": "https://awesome-dsh-plugin.com/p/haochi72/dsh-auto-continue-429/",
   "category": "workflow",
   "description": {
-    "en": "Auto-continue on RATE_LIMIT (429) or QUOTA (insufficient_quota) errors. Floating right-side toggle button, customizable max consecutive retries (1-100) via the injected settings card, state persists across restarts, badge shows current retry count / limit, 2s fixed backoff respects provider Retry-After header.",
-    "zh": "遇到 RATE_LIMIT（429）或配额耗尽（insufficient_quota）错误自动发送 continue 恢复对话。右侧悬浮开关按钮、徽章显示当前重试/上限、可在注入的设置卡片中自定义连续失败上限（1-100），状态跨重启持久化，固定 2 秒退避并尊重 API 返回的 Retry-After。"
+    "en": "Auto-continue on RATE_LIMIT (429) or QUOTA (insufficient_quota) errors. Per-session consecutive-failure counter (default 20, configurable 1-100), a toolbar on/off switch, and a settings-page card.",
+    "zh": "遇到 RATE_LIMIT（429）或配额耗尽（insufficient_quota）错误自动发送 continue 恢复对话。每会话独立计数连续失败次数（默认 20，可设 1-100），带工具栏开关条与设置页配置卡片。"
   },
   "npm": "dsh-auto-continue-429",
   "install": "dsh plugin --profile web add dsh-auto-continue-429"
