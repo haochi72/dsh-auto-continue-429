@@ -13,7 +13,7 @@
 | 🎛 对话框底部开关 | 输入区底部「开/关」滑动开关，**点击即切换**，无需去设置页 |
 | ⚙ 设置页主开关 | 「启用插件」主开关：停用后插件整体失效，**对话框不再显示开关按钮**（两开关互不联动） |
 | 🧮 连续失败计数 | **连续失败 20 次才停止**，任何一次 turn 正常结束即清零 |
-| ⏱️ 固定 2 秒退避 | 每次 429 后等待 2 秒发送 continue（API Retry-After 更短则优先） |
+| ⏱️ 随机 1~2 秒退避 | 每次 429 后随机等待 1~2 秒发送 continue（不随重试次数增长） |
 | 📱 计数徽章 | 开关条上显示 `5/20` 样式，橙色=已发生重试，深色=干净 |
 | 💾 设置持久化 | 开关状态/隐藏状态保存在 `~/.dsh/auto-continue-429.json` |
 
@@ -88,11 +88,11 @@ dsh-llm-retry 在当前 step 内重试 2 次（内置）
   ↓
 ★ 本插件介入
   ↓
-等 2 秒 → 发送 "continue" → 新 turn 启动 ✅
+等 1~2 秒（随机）→ 发送 "continue" → 新 turn 启动 ✅
   ↓
 （如果又 429）
   ↓
-等 2 秒 → 发送 "continue" → …（重复到第 20 次）
+等 1~2 秒（随机）→ 发送 "continue" → …（重复到第 20 次）
   ↓
 如果某次 turn 正常结束（reason.kind ≠ error）→ 计数归零 🎉
   ↓
@@ -110,9 +110,6 @@ dsh-llm-retry 在当前 step 内重试 2 次（内置）
   name: dsh-auto-continue-429
   config:
     maxRetries: 20          # 连续失败最大次数（默认20）
-    initialDelayMs: 2000    # 每次失败后的等待时间（毫秒，默认2000=2秒）
-    maxDelayMs: 60000       # API Retry-After 上限（毫秒）
-    jitterRatio: 0.15       # 抖动比例（保留用于将来扩展，当前未使用）
     continueMessage: "continue"  # 发送的 continue 消息文本
 ```
 
