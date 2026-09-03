@@ -14,9 +14,9 @@
 | ⚙ 设置页主开关 | 「启用插件」主开关：停用后插件整体失效，**对话框不再显示开关按钮**（两开关互不联动） |
 | 🧮 连续失败计数 | **每会话独立计数**：连续失败 20 次只停止该会话，任何一次 turn 正常结束即清零，互不影响 |
 | ✋ 手动干预即清零 | 你**主动发送任意消息**后，所有会话积攒的失败计数**全部归零**（自动 continue 不算干预） |
-| ⏱️ 随机 1~2 秒退避 | 每次 429 后随机等待 1~2 秒发送 continue（不随重试次数增长） |
+| ⏱️ 可配置重试间隔 | 设置页可调基础间隔（默认 1500ms，范围 500ms–10 分钟），实际发送带 ±25% 随机抖动；**服务端返回 Retry-After 时优先遵循** |
 | 🤫 无计数显示 | 开关条**不显示当前失败次数**；达到上限该会话自动停止，再发一条消息即清零 |
-| 💾 设置持久化 | 开关状态/隐藏状态保存在 `~/.dsh/auto-continue-429.json` |
+| 💾 设置持久化 | 开关状态/失败上限/重试间隔保存在 `~/.dsh/auto-continue-429.json` |
 
 UI 交互示例：
 ```
@@ -77,6 +77,7 @@ pnpm link /path/to/dsh-auto-continue-429
 | 设置页 → 429 自动 Continue 卡片 →「启用插件」 | 切换**主开关**（`enabled`），与对话框快捷开关**互不联动** |
 | 在设置页停用插件 | 对话框底部的开关条**自动隐藏**；重新启用后恢复显示 |
 | 设置页 →「连续失败上限」 | 自定义失败多少轮后停止自动 continue（1-100） |
+| 设置页 →「重试间隔」 | 自定义两次自动 continue 的基础等待毫秒数（500-600000，实际 ±25% 抖动）；服务端 Retry-After 优先 |
 
 ### 3. 遇到 429 / 配额耗尽时的行为
 
@@ -89,11 +90,11 @@ dsh-llm-retry 在当前 step 内重试 2 次（内置）
   ↓
 ★ 本插件介入
   ↓
-等 1~2 秒（随机）→ 发送 "continue" → 新 turn 启动 ✅
+等待可配置间隔（默认 ~1.5s，±25% 抖动；有 Retry-After 时遵循它）→ 发送 "continue" → 新 turn 启动 ✅
   ↓
 （如果又 429）
   ↓
-等 1~2 秒（随机）→ 发送 "continue" → …（重复到第 20 次）
+等待可配置间隔（默认 ~1.5s，±25% 抖动；有 Retry-After 时遵循它）→ 发送 "continue" → …（重复到第 20 次）
   ↓
 如果某次 turn 正常结束（reason.kind ≠ error）→ 计数归零 🎉
   ↓
@@ -111,6 +112,7 @@ dsh-llm-retry 在当前 step 内重试 2 次（内置）
   name: dsh-auto-continue-429
   config:
     maxRetries: 20          # 连续失败最大次数（默认20）
+    retryDelayMs: 1500      # 重试基础间隔毫秒（默认1500；仅首次生效，设置页保存后以其为准）
     continueMessage: "continue"  # 发送的 continue 消息文本
 ```
 
@@ -135,7 +137,7 @@ dsh-auto-continue-429/
 
 | 接入点 | 说明 |
 |---|---|
-| `ctx.inject(["webServer"])` | 注册 5 个 HTTP 路由供客户端轮询与控制 |
+| `ctx.inject(["webServer"])` | 注册 6 个 HTTP 路由供客户端轮询与控制 |
 | `ctx.on("session/event", …)` | 监听 `turn/end`，检测 `RATE_LIMIT` / `QUOTA` 错误码后调度 continue（全局监听，覆盖所有会话） |
 | `ctx.agents.get(sessionId).followup(…)` | 发送 continue 用户消息 |
 
@@ -145,7 +147,7 @@ dsh-auto-continue-429/
 
 - 启动时在对话框输入区底部创建「开/关」开关条
 - 每 2 秒 `GET /api/auto-continue-429/state` 同步状态
-- `POST /toggle-quick` 切换对话框快捷开关、`POST /toggle` 切换设置页主开关、`POST /set-max-retries` 保存失败上限
+- `POST /toggle-quick` 切换对话框快捷开关、`POST /toggle` 切换设置页主开关、`POST /set-max-retries` 保存失败上限、`POST /set-retry-delay` 保存重试间隔
 - `MutationObserver` 监听设置页 DOM 自动注入设置卡片；输入区被 SPA 重渲染时自动重新挂载开关条
 
 ---
@@ -164,6 +166,7 @@ dsh-auto-continue-429/
 
 ```
 [auto-continue-429] 会话 sess_xxx 连续失败第 3/20 次，2000ms 后自动 continue
+[auto-continue-429] 会话 sess_xxx 连续失败第 4/20 次，8000ms 后自动 continue（遵循服务端 Retry-After）
 [auto-continue-429] 已发送 continue 到会话 sess_xxx
 [auto-continue-429] 已达连续失败上限 20 次，停止自动 continue
 ```
@@ -171,7 +174,7 @@ dsh-auto-continue-429/
 
 ```
 ~/.dsh/auto-continue-429.json
-→ {"enabled": true, "quickOn": true, "buttonHidden": false, "maxRetries": 20}
+→ {"enabled": true, "quickOn": true, "buttonHidden": false, "maxRetries": 20, "retryDelayMs": 1500}
 ```
 
 ---
