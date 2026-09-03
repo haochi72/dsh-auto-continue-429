@@ -14,7 +14,7 @@
 | ⚙ 设置页主开关 | 「启用插件」主开关：停用后插件整体失效，**对话框不再显示开关按钮**（两开关互不联动） |
 | 🧮 连续失败计数 | **每会话独立计数**：连续失败 20 次只停止该会话，任何一次 turn 正常结束即清零，互不影响 |
 | ✋ 手动干预即清零 | 你**主动发送任意消息**后，所有会话积攒的失败计数**全部归零**（自动 continue 不算干预） |
-| ⏱️ 可配置重试间隔 | 设置页可调基础间隔（默认 1500ms，范围 500ms–5 小时），实际发送带 ±25% 随机抖动；**服务端返回 Retry-After 时优先遵循** |
+| ⏱️ 可配置重试间隔 | 设置页可调基础间隔（默认 1500ms，范围 500ms–5 小时，以分钟编辑），实际发送带 ±25% 随机抖动（可关闭）；**服务端返回 Retry-After 时优先遵循** |
 | 🤫 无计数显示 | 开关条**不显示当前失败次数**；达到上限该会话自动停止，再发一条消息即清零 |
 | 💾 设置持久化 | 开关状态/失败上限/重试间隔保存在 `~/.dsh/auto-continue-429.json` |
 
@@ -77,7 +77,8 @@ pnpm link /path/to/dsh-auto-continue-429
 | 设置页 → 429 自动 Continue 卡片 →「启用插件」 | 切换**主开关**（`enabled`），与对话框快捷开关**互不联动** |
 | 在设置页停用插件 | 对话框底部的开关条**自动隐藏**；重新启用后恢复显示 |
 | 设置页 →「连续失败上限」 | 自定义失败多少轮后停止自动 continue（1-100） |
-| 设置页 →「重试间隔」 | 自定义两次自动 continue 的基础等待毫秒数（500-18000000，实际 ±25% 抖动）；服务端 Retry-After 优先 |
+| 设置页 →「重试间隔」 | 自定义两次自动 continue 的基础等待，**以分钟为单位编辑**（0.01–300 分钟 ≈ 0.6 秒–5 小时，底层以毫秒保存）；服务端 Retry-After 优先 |
+| 设置页 →「随机抖动」 | 开/关 ±25% 随机抖动；关闭后严格按配置间隔等待（Retry-After 场景不受影响） |
 
 ### 3. 遇到 429 / 配额耗尽时的行为
 
@@ -137,7 +138,7 @@ dsh-auto-continue-429/
 
 | 接入点 | 说明 |
 |---|---|
-| `ctx.inject(["webServer"])` | 注册 6 个 HTTP 路由供客户端轮询与控制 |
+| `ctx.inject(["webServer"])` | 注册 7 个 HTTP 路由供客户端轮询与控制 |
 | `ctx.on("session/event", …)` | 监听 `turn/end`，检测 `RATE_LIMIT` / `QUOTA` 错误码后调度 continue（全局监听，覆盖所有会话） |
 | `ctx.agents.get(sessionId).followup(…)` | 发送 continue 用户消息 |
 
@@ -147,7 +148,7 @@ dsh-auto-continue-429/
 
 - 启动时在对话框输入区底部创建「开/关」开关条
 - 每 2 秒 `GET /api/auto-continue-429/state` 同步状态
-- `POST /toggle-quick` 切换对话框快捷开关、`POST /toggle` 切换设置页主开关、`POST /set-max-retries` 保存失败上限、`POST /set-retry-delay` 保存重试间隔
+- `POST /toggle-quick` 切换对话框快捷开关、`POST /toggle` 切换设置页主开关、`POST /set-max-retries` 保存失败上限、`POST /set-retry-delay` 保存重试间隔、`POST /toggle-jitter` 切换随机抖动
 - `MutationObserver` 监听设置页 DOM 自动注入设置卡片；输入区被 SPA 重渲染时自动重新挂载开关条
 
 ---
@@ -174,7 +175,7 @@ dsh-auto-continue-429/
 
 ```
 ~/.dsh/auto-continue-429.json
-→ {"enabled": true, "quickOn": true, "buttonHidden": false, "maxRetries": 20, "retryDelayMs": 1500}
+→ {"enabled": true, "quickOn": true, "buttonHidden": false, "maxRetries": 20, "retryDelayMs": 1500, "jitterEnabled": true}
 ```
 
 ---
