@@ -8,6 +8,7 @@
  *   2. providerRetryAfterMs（服务端 Retry-After）存在时被原样采用
  *   3. POST /set-retry-delay 的校验、持久化与 /state 回显
  *   4. 自动 continue 消息带 plugin source 标记（防自激）
+ *   5. 抖动开关：POST /toggle-jitter 关闭后严格按配置值等待，/state 回显
  *
  * 通过 HOME 指向临时目录隔离 ~/.dsh/auto-continue-429.json，不污染真实设置。
  */
@@ -100,6 +101,16 @@ console.log("1) 默认间隔 + 抖动区间");
   emit({ id: "s1" }, { type: "turn/end", data: { reason: { kind: "error", error: { code: "RATE_LIMIT" } } } });
   const d3 = captured.timeouts.at(-1);
   assert(d3 >= 22500 && d3 <= 37500, `30000ms ±25% → 实际 ${Math.round(d3)}ms`);
+
+  console.log("6) 抖动开关");
+  const tjRes = { code: 0, payload: "", writeHead(c) { this.code = c; }, end(p) { this.payload = String(p ?? ""); } };
+  await routes["/api/auto-continue-429/toggle-jitter"].handler({ method: "POST" }, tjRes);
+  assert(tjRes.code === 200 && JSON.parse(tjRes.payload).jitterEnabled === false, "POST /toggle-jitter → 关闭");
+  emit({ id: "s1" }, { type: "turn/end", data: { reason: { kind: "error", error: { code: "RATE_LIMIT" } } } });
+  assert(captured.timeouts.at(-1) === 30000, "抖动关闭 → 严格按配置 30000ms");
+  const stRes2 = { code: 0, payload: "", writeHead(c) { this.code = c; }, end(p) { this.payload = String(p ?? ""); } };
+  await routes["/api/auto-continue-429/state"].handler({ method: "GET" }, stRes2);
+  assert(JSON.parse(stRes2.payload).jitterEnabled === false, "/state 回显 jitterEnabled=false");
 }
 
 globalThis.setTimeout = origSetTimeout;
