@@ -10,7 +10,8 @@
  *   4. 自动 continue 消息带 plugin source 标记（防自激）
  *   5. 抖动开关：POST /toggle-jitter 关闭后严格按配置值等待，/state 回显
  *
- * 通过 HOME 指向临时目录隔离 ~/.dsh/auto-continue-429.json，不污染真实设置。
+ * 通过把 HOME / USERPROFILE 指向临时目录隔离 ~/.dsh/auto-continue-429.json，
+ * 不污染真实设置（Windows 上 os.homedir() 读的是 USERPROFILE，两个都要设）。
  */
 import { mkdtempSync, readFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -18,6 +19,7 @@ import { join } from "node:path";
 
 const tmpHome = mkdtempSync(join(tmpdir(), "ac429-test-"));
 process.env.HOME = tmpHome;
+process.env.USERPROFILE = tmpHome;
 
 let failures = 0;
 function assert(cond, label) {
