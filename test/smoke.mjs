@@ -113,6 +113,50 @@ console.log("1) 默认间隔 + 抖动区间");
   const stRes2 = { code: 0, payload: "", writeHead(c) { this.code = c; }, end(p) { this.payload = String(p ?? ""); } };
   await routes["/api/auto-continue-429/state"].handler({ method: "GET" }, stRes2);
   assert(JSON.parse(stRes2.payload).jitterEnabled === false, "/state 回显 jitterEnabled=false");
+
+  console.log("7) 生效范围过滤");
+  const routeCall = async (path, method, body) => {
+    const req = {
+      method,
+      async *[Symbol.asyncIterator]() { if (body !== undefined) yield Buffer.from(JSON.stringify(body)); },
+    };
+    const res = { code: 0, payload: "", writeHead(c) { this.code = c; }, end(p) { this.payload = String(p ?? ""); } };
+    await routes[path].handler(req, res);
+    return { code: res.code, body: res.payload ? JSON.parse(res.payload) : null };
+  };
+
+  let sc = await routeCall("/api/auto-continue-429/set-scope", "POST", {
+    mode: "only",
+    rules: [{ provider: "wan", model: "wan-pro" }],
+  });
+  assert(sc.code === 200 && sc.body.scope.mode === "only", "设为「仅指定」并写入一条规则");
+
+  const before = captured.timeouts.length;
+  emit({ id: "s3" }, { type: "model/selection", data: { provider: "wan", model: "wan-pro" } });
+  emit({ id: "s3" }, { type: "turn/end", data: { reason: { kind: "error", error: { code: "RATE_LIMIT" } } } });
+  assert(captured.timeouts.length === before + 1, "命中规则 → 调度 continue");
+
+  const before2 = captured.timeouts.length;
+  emit({ id: "s4" }, { type: "model/selection", data: { provider: "wan", model: "wan-lite" } });
+  emit({ id: "s4" }, { type: "turn/end", data: { reason: { kind: "error", error: { code: "RATE_LIMIT" } } } });
+  assert(captured.timeouts.length === before2, "未命中规则 → 不调度");
+
+  await routeCall("/api/auto-continue-429/set-scope", "POST", {
+    mode: "only",
+    rules: [{ provider: "wan", model: "" }],
+  });
+  const before3 = captured.timeouts.length;
+  emit({ id: "s5" }, { type: "model/selection", data: { provider: "wan", model: "wan-lite" } });
+  emit({ id: "s5" }, { type: "turn/end", data: { reason: { kind: "error", error: { code: "RATE_LIMIT" } } } });
+  assert(captured.timeouts.length === before3 + 1, "model 为空的规则 → 该服务商全部模型命中");
+
+  const stRes3 = { code: 0, payload: "", writeHead(c) { this.code = c; }, end(p) { this.payload = String(p ?? ""); } };
+  await routes["/api/auto-continue-429/state"].handler({ method: "GET" }, stRes3);
+  const scopeEcho = JSON.parse(stRes3.payload).scope;
+  assert(scopeEcho && scopeEcho.mode === "only" && scopeEcho.rules.length === 1, "/state 回显 scope");
+
+  sc = await routeCall("/api/auto-continue-429/set-scope", "POST", { mode: "all", rules: [] });
+  assert(sc.body.scope.mode === "all" && sc.body.scope.rules.length === 0, "切回全部模型");
 }
 
 globalThis.setTimeout = origSetTimeout;

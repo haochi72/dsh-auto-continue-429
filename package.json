@@ -1,6 +1,6 @@
 {
   "name": "dsh-auto-continue-429",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Auto-continue on 429 rate limit and quota-exhausted errors for DeepSeek Harness Web UI. Host-side RATE_LIMIT/QUOTA recovery plus an on/off switch at the bottom of the chat input area.",
   "type": "module",
   "main": "lib/index.js",
