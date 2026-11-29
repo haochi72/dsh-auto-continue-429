@@ -157,6 +157,20 @@ console.log("1) 默认间隔 + 抖动区间");
 
   sc = await routeCall("/api/auto-continue-429/set-scope", "POST", { mode: "all", rules: [] });
   assert(sc.body.scope.mode === "all" && sc.body.scope.rules.length === 0, "切回全部模型");
+
+  console.log("8) 开关条跟随当前模型");
+  let st4 = await routeCall("/api/auto-continue-429/state", "GET");
+  assert(st4.body.selection && st4.body.selection.provider === "wan", "/state 回显最近活跃会话的路由");
+  assert(st4.body.inScope === true, "全部模型 → inScope=true");
+
+  await routeCall("/api/auto-continue-429/set-scope", "POST", {
+    mode: "only",
+    rules: [{ provider: "sensenova", model: "" }],
+  });
+  st4 = await routeCall("/api/auto-continue-429/state", "GET");
+  assert(st4.body.inScope === false, "当前是 wan，不在 sensenova 规则里 → inScope=false（开关条隐藏）");
+
+  await routeCall("/api/auto-continue-429/set-scope", "POST", { mode: "all", rules: [] });
 }
 
 globalThis.setTimeout = origSetTimeout;
