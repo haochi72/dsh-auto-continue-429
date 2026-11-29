@@ -14,9 +14,7 @@
       "patch": "./cordis.patch.yml"
     },
     "client": {
-      "inject": [
-        "@deepseek-ai/dsh-client-runtime"
-      ],
+      "inject": [],
       "platform": "web",
       "immediately": true
     }
@@ -44,7 +42,7 @@
   ],
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-llm": "^0.1.0-rc.7 || ^0.1.0"
+    "@deepseek-ai/dsh-llm": "^0.1.0-rc.7 || ^0.1.0 || ^0.2.0"
   },
   "dependencies": {
   },
